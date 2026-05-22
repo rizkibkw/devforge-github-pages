@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevForge — Deploy in Seconds, Scale Forever</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --bg-elevated: #0f1623;
+    --bg-card: #131b2e;
+    --bg-code: #0d1321;
+    --border: #1e2d4d;
+    --border-subtle: #162035;
+    --text-primary: #e8ecf4;
+    --text-secondary: #8b9ab5;
+    --text-muted: #4a5d7e;
+    --accent: #00f0ff;
+    --accent-dim: rgba(0,240,255,0.12);
+    --accent-glow: rgba(0,240,255,0.25);
+    --success: #10b981;
+    --success-dim: rgba(16,185,129,0.12);
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --purple: #a78bfa;
+    --purple-dim: rgba(167,139,250,0.12);
+    --pink: #f472b6;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --shadow-glow: 0 0 40px rgba(0,240,255,0.06);
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font-sans);background:var(--bg);color:var(--text-primary);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  ::selection{background:rgba(0,240,255,0.2);color:var(--text-primary)}
+  ::-webkit-scrollbar{width:8px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
+
+  a{color:var(--accent);text-decoration:none;transition:opacity .2s}
+  a:hover{opacity:.8}
+
+  .container{width:100%;max-width:1200px;margin:0 auto;padding:0 24px}
+  @media(min-width:768px){.container{padding:0 40px}}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,14,23,.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-subtle)}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--font-mono);font-weight:700;font-size:1.1rem;letter-spacing:-.02em;color:var(--text-primary)}
+  .logo-mark{width:32px;height:32px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--accent),var(--purple));display:flex;align-items:center;justify-content:center;font-size:16px}
+  .nav-links{display:none;gap:32px;font-size:.875rem;font-weight:500;color:var(--text-secondary)}
+  .nav-links a{color:var(--text-secondary);position:relative}
+  .nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--accent);transition:width .3s;border-radius:1px}
+  .nav-links a:hover{color:var(--text-primary)}
+  .nav-links a:hover::after{width:100%}
+  @media(min-width:768px){.nav-links{display:flex}}
+  .nav-cta{display:none;align-items:center;gap:16px}
+  @media(min-width:768px){.nav-cta{display:flex}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 22px;border-radius:var(--radius-sm);font-family:var(--font-sans);font-size:.875rem;font-weight:600;border:none;cursor:pointer;transition:all .25s;white-space:nowrap}
+  .btn-ghost{background:transparent;color:var(--text-secondary);border:1px solid var(--border)}
+  .btn-ghost:hover{background:var(--bg-card);color:var(--text-primary);border-color:var(--border)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#00c8d7);color:#0a0e17;box-shadow:0 4px 16px rgba(0,240,255,.2)}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,240,255,.3)}
+  .btn-secondary{background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border)}
+  .btn-secondary:hover{border-color:var(--accent);background:var(--accent-dim)}
+  .btn-large{padding:14px 32px;font-size:1rem}
+
+  /* HERO */
+  .hero{position:relative;padding:140px 0 80px;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;pointer-events:none}
+  .hero-bg::before{content:'';position:absolute;top:-50%;left:-20%;width:60%;height:100%;background:radial-gradient(ellipse,rgba(0,240,255,.08),transparent 70%);animation:pulse 8s ease-in-out infinite}
+  .hero-bg::after{content:'';position:absolute;bottom:-30%;right:-10%;width:50%;height:80%;background:radial-gradient(ellipse,rgba(167,139,250,.06),transparent 70%);animation:pulse 10s ease-in-out infinite reverse}
+  @keyframes pulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+  .hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border-subtle)1px,transparent 1px),linear-gradient(90deg,var(--border-subtle)1px,transparent 1px);background-size:60px 60px;opacity:.3;mask-image:radial-gradient(ellipse at center,black 30%,transparent 70%)}
+  .hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr;gap:56px;align-items:center}
+  @media(min-width:900px){.hero-inner{grid-template-columns:1fr 1.05fr}}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:100px;background:var(--accent-dim);border:1px solid rgba(0,240,255,.15);font-family:var(--font-mono);font-size:.75rem;color:var(--accent);margin-bottom:24px}
+  .hero-badge .dot{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 2s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+  .hero h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:800;line-height:1.1;letter-spacing:-.03em;margin-bottom:20px}
+  .hero h1 .gradient{background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .hero p{font-size:clamp(1rem,2vw,1.15rem);color:var(--text-secondary);max-width:520px;margin-bottom:32px;line-height:1.7}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:40px}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:24px;font-size:.8rem;color:var(--text-muted);font-family:var(--font-mono)}
+  .hero-meta span{display:flex;align-items:center;gap:6px}
+  .hero-meta .check{color:var(--success)}
+
+  /* CODE PANEL */
+  .code-panel{background:var(--bg-code);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-glow),var(--shadow);overflow:hidden;font-family:var(--font-mono);font-size:.82rem;line-height:1.7}
+  .code-header{display:flex;align-items:center;gap:8px;padding:12px 16px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border-subtle)}
+  .code-dot{width:12px;height:12px;border-radius:50%}
+  .code-dot.red{background:var(--danger)}
+  .code-dot.yellow{background:var(--warning)}
+  .code-dot.green{background:var(--success)}
+  .code-title{color:var(--text-secondary);font-size:.75rem;margin-left:auto}
+  .code-body{padding:20px 24px;min-height:280px}
+  .code-line{display:flex;gap:16px}
+  .code-line .ln{color:var(--text-muted);width:24px;text-align:right;flex-shrink:0;user-select:none}
+  .code-line .txt{white-space:pre-wrap;word-break:break-all}
+  .tk-c{color:var(--accent)}.tk-s{color:var(--success)}.tk-p{color:var(--purple)}.tk-w{color:var(--warning)}.tk-m{color:var(--pink)}.tk-g{color:var(--text-muted)}.tk-r{color:var(--danger)}
+  .cursor{display:inline-block;width:8px;height:1.2em;background:var(--accent);animation:cursor .8s infinite;vertical-align:text-bottom;margin-left:2px}
+  @keyframes cursor{0%,100%{opacity:1}50%{opacity:0}}
+
+  /* SOCIAL PROOF */
+  .social-proof{padding:40px 0;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);background:var(--bg-elevated)}
+  .sp-inner{display:flex;flex-direction:column;gap:32px;align-items:center;text-align:center}
+  @media(min-width:768px){.sp-inner{flex-direction:row;justify-content:space-between;text-align:left}}
+  .sp-label{font-size:.75rem;color:var(--text-muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.1em}
+  .sp-logos{display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:center;opacity:.5}
+  .sp-logo{font-weight:700;font-size:1.1rem;color:var(--text-secondary);letter-spacing:-.02em;transition:opacity .3s}
+  .sp-logo:hover{opacity:1;color:var(--text-primary)}
+
+  /* STATS */
+  .stats{padding:80px 0}
+  .stats-grid{display:grid;grid-template-columns:1fr;gap:24px}
+  @media(min-width:600px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:900px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+  .stat-card{padding:28px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--border-subtle);transition:all .3s}
+  .stat-card:hover{border-color:var(--border);transform:translateY(-2px);box-shadow:var(--shadow-glow)}
+  .stat-icon{width:40px;height:40px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:16px}
+  .stat-icon.cyan{background:var(--accent-dim);color:var(--accent)}
+  .stat-icon.green{background:var(--success-dim);color:var(--success)}
+  .stat-icon.purple{background:var(--purple-dim);color:var(--purple)}
+  .stat-number{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+  .stat-number .suffix{font-size:1.2rem;color:var(--accent)}
+  .stat-label{font-size:.85rem;color:var(--text-secondary)}
+
+  /* SECTIONS */
+  section{padding:80px 0}
+  .section-header{max-width:640px;margin:0 auto 56px;text-align:center}
+  .section-label{display:inline-block;padding:4px 12px;border-radius:100px;background:var(--accent-dim);border:1px solid rgba(0,240,255,.15);font-family:var(--font-mono);font-size:.7rem;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px}
+  .section-header h2{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+  .section-header p{color:var(--text-secondary);font-size:1rem}
+
+  /* FEATURES */
+  .features{background:var(--bg-elevated)}
+  .feature-grid{display:grid;grid-template-columns:1fr;gap:20px}
+  @media(min-width:600px){.feature-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:900px){.feature-grid{grid-template-columns:repeat(3,1fr)}}
+  .feature-card{padding:28px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--border-subtle);transition:all .3s;position:relative;overflow:hidden}
+  .feature-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity .3s}
+  .feature-card:hover{border-color:var(--border);transform:translateY(-2px)}
+  .feature-card:hover::before{opacity:1}
+  .feature-card:hover{box-shadow:var(--shadow-glow)}
+  .feature-icon{width:44px;height:44px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:18px;background:rgba(0,240,255,.06);border:1px solid rgba(0,240,255,.1);color:var(--accent)}
+  .feature-card h3{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+  .feature-card p{font-size:.875rem;color:var(--text-secondary);line-height:1.6}
+
+  /* VISUAL / PRODUCT */
+  .product-showcase{position:relative}
+  .product-grid{display:grid;grid-template-columns:1fr;gap:40px;align-items:center}
+  @media(min-width:900px){.product-grid{grid-template-columns:1.1fr 1fr}}
+  .showcase-tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+  .tab-btn{padding:10px 20px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-subtle);color:var(--text-secondary);font-family:var(--font-sans);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s}
+  .tab-btn.active{background:var(--accent-dim);border-color:rgba(0,240,255,.25);color:var(--accent)}
+  .tab-btn:hover:not(.active){border-color:var(--border);color:var(--text-primary)}
+  .tab-content{display:none}
+  .tab-content.active{display:block;animation:fadeIn .4s}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .showcase-panel{background:var(--bg-code);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .showcase-panel .panel-body{padding:24px;font-family:var(--font-mono);font-size:.8rem;line-height:1.8}
+  .metric-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-subtle)}
+  .metric-row:last-child{border-bottom:none}
+  .metric-bar{flex:1;height:6px;background:var(--border-subtle);border-radius:3px;overflow:hidden}
+  .metric-bar-inner{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+  .metric-label{color:var(--text-secondary);min-width:90px;font-size:.78rem}
+  .metric-val{color:var(--accent);font-weight:600;min-width:50px;text-align:right}
+  .product-text h3{font-size:clamp(1.3rem,3vw,1.8rem);font-weight:800;margin-bottom:16px}
+  .product-text p{color:var(--text-secondary);margin-bottom:20px;font-size:.95rem;line-height:1.7}
+  .product-list{list-style:none;display:flex;flex-direction:column;gap:12px}
+  .product-list li{display:flex;align-items:flex-start;gap:10px;font-size:.9rem;color:var(--text-secondary)}
+  .product-list li .bullet{width:18px;height:18px;border-radius:50%;background:var(--success-dim);color:var(--success);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;margin-top:2px}
+
+  /* PRICING */
+  .pricing{background:var(--bg-elevated)}
+  .pricing-toggle{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:48px}
+  .pricing-toggle span{font-size:.9rem;font-weight:600;color:var(--text-secondary);transition:color .3s}
+  .pricing-toggle span.active{color:var(--text-primary)}
+  .toggle-switch{width:52px;height:28px;background:var(--border);border-radius:14px;position:relative;cursor:pointer;transition:background .3s;border:none}
+  .toggle-switch.on{background:var(--accent)}
+  .toggle-switch::after{content:'';position:absolute;top:4px;left:4px;width:20px;height:20px;background:var(--text-primary);border-radius:50%;transition:transform .3s cubic-bezier(.4,0,.2,1)}
+  .toggle-switch.on::after{transform:translateX(24px);background:#0a0e17}
+  .save-badge{padding:2px 8px;border-radius:100px;background:var(--success-dim);color:var(--success);font-size:.7rem;font-weight:700;margin-left:4px}
+  .pricing-grid{display:grid;grid-template-columns:1fr;gap:24px;max-width:1000px;margin:0 auto}
+  @media(min-width:700px){.pricing-grid{grid-template-columns:repeat(3,1fr)}}
+  .pricing-card{padding:32px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--border-subtle);transition:all .3s;position:relative}
+  .pricing-card:hover{border-color:var(--border);transform:translateY(-3px);box-shadow:var(--shadow-glow)}
+  .pricing-card.popular{border-color:rgba(0,240,255,.25);background:linear-gradient(180deg,var(--bg-card),rgba(0,240,255,.03))}
+  .popular-badge{position:absolute;top:-1px;left:50%;transform:translateX(-50%);padding:4px 16px;border-radius:0 0 var(--radius-sm) var(--radius-sm);background:linear-gradient(135deg,var(--accent),#00c8d7);color:#0a0e17;font-size:.7rem;font-weight:700;letter-spacing:.02em}
+  .pricing-card h3{font-size:1rem;font-weight:700;margin-bottom:4px}
+  .pricing-card .desc{font-size:.82rem;color:var(--text-secondary);margin-bottom:20px}
+  .price{display:flex;align-items:baseline;gap:4px;margin-bottom:24px}
+  .price .amount{font-size:2.4rem;font-weight:800;letter-spacing:-.02em}
+  .price .period{font-size:.85rem;color:var(--text-muted)}
+  .pricing-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+  .pricing-features li{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--text-secondary)}
+  .pricing-features li .check{color:var(--success);font-size:.9rem}
+
+  /* TESTIMONIALS */
+  .testimonials{}
+  .testi-grid{display:grid;grid-template-columns:1fr;gap:20px}
+  @media(min-width:600px){.testi-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:900px){.testi-grid{grid-template-columns:repeat(3,1fr)}}
+  .testi-card{padding:28px;border-radius:var(--radius);background:var(--bg-card);border:1px solid var(--border-subtle);transition:all .3s}
+  .testi-card:hover{border-color:var(--border)}
+  .testi-stars{color:var(--warning);font-size:.9rem;margin-bottom:14px;letter-spacing:2px}
+  .testi-text{font-size:.88rem;color:var(--text-secondary);line-height:1.7;margin-bottom:20px}
+  .testi-author{display:flex;align-items:center;gap:12px}
+  .testi-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--accent));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:var(--text-primary)}
+  .testi-name{font-size:.85rem;font-weight:700}
+  .testi-role{font-size:.78rem;color:var(--text-muted)}
+
+  /* FAQ */
+  .faq{background:var(--bg-elevated)}
+  .faq-list{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .faq-item{border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border-subtle);overflow:hidden;transition:border-color .3s}
+  .faq-item.open{border-color:var(--border)}
+  .faq-question{width:100%;display:flex;align-items:center;justify-content:space-between;padding:18px 22px;background:none;border:none;color:var(--text-primary);font-family:var(--font-sans);font-size:.9rem;font-weight:600;text-align:left;cursor:pointer;transition:color .2s}
+  .faq-question:hover{color:var(--accent)}
+  .faq-icon{width:20px;height:20px;position:relative;flex-shrink:0;margin-left:12px}
+  .faq-icon::before,.faq-icon::after{content:'';position:absolute;background:var(--text-secondary);transition:all .3s}
+  .faq-icon::before{top:9px;left:0;width:20px;height:2px}
+  .faq-icon::after{top:0;left:9px;width:2px;height:20px}
+  .faq-item.open .faq-icon::after{transform:rotate(90deg);opacity:0}
+  .faq-item.open .faq-icon::before{background:var(--accent)}
+  .faq-answer{max-height:0;overflow:hidden;transition:max-height .35s cubic-bezier(.4,0,.2,1)}
+  .faq-item.open .faq-answer{max-height:300px}
+  .faq-answer-inner{padding:0 22px 18px;font-size:.85rem;color:var(--text-secondary);line-height:1.7}
+
+  /* CTA */
+  .cta-section{padding:100px 0;position:relative;overflow:hidden}
+  .cta-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,240,255,.06),transparent 60%)}
+  .cta-inner{position:relative;z-index:1;text-align:center;max-width:640px;margin:0 auto}
+  .cta-inner h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;margin-bottom:16px}
+  .cta-inner p{color:var(--text-secondary);margin-bottom:32px;font-size:1rem}
+  .cta-buttons{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  .cta-note{margin-top:20px;font-size:.78rem;color:var(--text-muted);font-family:var(--font-mono)}
+
+  /* FOOTER */
+  footer{padding:60px 0 32px;border-top:1px solid var(--border-subtle)}
+  .footer-grid{display:grid;grid-template-columns:1fr;gap:40px;margin-bottom:48px}
+  @media(min-width:700px){.footer-grid{grid-template-columns:1.5fr 1fr 1fr 1fr}}
+  .footer-brand .logo{margin-bottom:16px}
+  .footer-brand p{font-size:.85rem;color:var(--text-secondary);line-height:1.7;max-width:280px}
+  .footer-col h4{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);margin-bottom:16px}
+  .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .footer-col a{font-size:.85rem;color:var(--text-secondary);transition:color .2s}
+  .footer-col a:hover{color:var(--accent)}
+  .footer-bottom{display:flex;flex-direction:column;gap:12px;align-items:center;padding-top:24px;border-top:1px solid var(--border-subtle);font-size:.78rem;color:var(--text-muted)}
+  @media(min-width:700px){.footer-bottom{flex-direction:row;justify-content:space-between}}
+
+  /* MOBILE MENU TOGGLE */
+  .mobile-toggle{display:flex;flex-direction:column;gap:4px;background:none;border:none;cursor:pointer;padding:4px}
+  @media(min-width:768px){.mobile-toggle{display:none}}
+  .mobile-toggle span{display:block;width:22px;height:2px;background:var(--text-primary);transition:all .3s}
+
+  /* Reveal animation */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.4,0,.2,1)}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark">&#187;</div>
+      DevForge
+    </a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#showcase">Platform</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">Docs</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#" class="btn btn-ghost">Sign In</a>
+      <a href="#" class="btn btn-primary">Start Free</a>
+    </div>
+    <button class="mobile-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"><div class="hero-grid"></div></div>
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <div class="hero-badge"><span class="dot"></span>v3.2 — Edge runtime now live</div>
+      <h1>Deploy in <span class="gradient">seconds</span>.<br>Scale to <span class="gradient">millions</span>.</h1>
+      <p>The deployment platform that reads your repo, builds your stack, and ships to 38 global edge nodes before you finish your coffee. Zero YAML. Zero friction.</p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-primary btn-large">Deploy Your First App</a>
+        <a href="#" class="btn btn-secondary btn-large">$ devforge init</a>
+      </div>
+      <div class="hero-meta">
+        <span><span class="check">&#10003;</span> Free tier forever</span>
+        <span><span class="check">&#10003;</span> No credit card</span>
+        <span><span class="check">&#10003;</span> Git push to deploy</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="code-panel">
+        <div class="code-header">
+          <span class="code-dot red"></span>
+          <span class="code-dot yellow"></span>
+          <span class="code-dot green"></span>
+          <span class="code-title">devforge deploy — production</span>
+        </div>
+        <div class="code-body">
+          <div class="code-line"><span class="ln">1</span><span class="txt"><span class="tk-g">$</span> <span class="tk-c">git push</span> origin main</span></div>
+          <div class="code-line"><span class="ln">2</span><span class="txt"><span class="tk-g">[devforge]</span> Detected <span class="tk-p">Next.js 15</span> + <span class="tk-p">Prisma</span></span></div>
+          <div class="code-line"><span class="ln">3</span><span class="txt"><span class="tk-g">[devforge]</span> Using <span class="tk-c">Node 22</span> <span class="tk-g">(auto-detected)</span></span></div>
+          <div class="code-line"><span class="ln">4</span><span class="txt"><span class="tk-s">&#10003;</span> Build completed in <span class="tk-c">2.4s</span></span></div>
+          <div class="code-line"><span class="ln">5</span><span class="txt"><span class="tk-s">&#10003;</span> 38 edge nodes synced</span></div>
+          <div class="code-line"><span class="ln">6</span><span class="txt"><span class="tk-s">&#10003;</span> SSL provisioned <span class="tk-g">(Let's Encrypt)</span></span></div>
+          <div class="code-line"><span class="ln">7</span><span class="txt"><span class="tk-w">&#9733;</span> Live at <span class="tk-c">https://api.acme.app</span></span></div>
+          <div class="code-line"><span class="ln">8</span><span class="txt"></span></div>
+          <div class="code-line"><span class="ln">9</span><span class="txt"><span class="tk-g">$</span> <span class="tk-c">_</span><span class="cursor"></span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="social-proof">
+  <div class="container sp-inner">
+    <span class="sp-label">Trusted by teams that ship</span>
+    <div class="sp-logos">
+      <span class="sp-logo">VercelCorp</span>
+      <span class="sp-logo">StripeScale</span>
+      <span class="sp-logo">Linear</span>
+      <span class="sp-logo">Supabase</span>
+      <span class="sp-logo">PostHog</span>
+      <span class="sp-logo">Railway</span>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <div class="stat-icon cyan">&#9874;</div>
+        <div class="stat-number"><span class="counter" data-target="24">0</span><span class="suffix">ms</span></div>
+        <div class="stat-label">Median cold start globally</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-icon green">&#9733;</div>
+        <div class="stat-number"><span class="counter" data-target="99">0</span><span class="suffix">.99%</span></div>
+        <div class="stat-label">Uptime SLA on Enterprise</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-icon purple">&#9733;</div>
+        <div class="stat-number"><span class="counter" data-target="38">0</span></div>
+        <div class="stat-label">Edge regions worldwide</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-icon cyan">&#9733;</div>
+        <div class="stat-number"><span class="counter" data-target="840">0</span><span class="suffix">K</span></div>
+        <div class="stat-label">Deployments this month</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">Platform Core</span>
+      <h2>Everything you need. Nothing you don't.</h2>
+      <p>We stripped out the ceremony and kept the power. Smart defaults, instant previews, and observability that actually makes sense.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#9874;</div>
+        <h3>Zero-Config Builds</h3>
+        <p>Push your repo. We detect your framework, install deps, cache layers, and build with optimal settings. No Dockerfile needed. Ever.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#9733;</div>
+        <h3>Instant Preview URLs</h3>
+        <p>Every pull request gets a live URL in under 10 seconds. Share with your team, run E2E tests, or show stakeholders before merging.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#9874;</div>
+        <h3>Edge Functions</h3>
+        <p>Deploy serverless functions to 38 regions with V8 isolates. Sub-50ms response times. No cold starts. No invocation limits.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#9733;</div>
+        <h3>Managed Postgres</h3>
+        <p>Provision a fully-managed PostgreSQL cluster in one click. Automatic backups, connection pooling, and read replicas included.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#9874;</div>
+        <h3>Real-time Logs</h3>
+        <p>Stream structured logs from every service. Search, filter, and alert on patterns. Export to Datadog or keep it all in DevForge.</p>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">&#9733;</div>
+        <h3>Git-Native Workflows</h3>
+        <p>Branch-based environments, automatic rollbacks, and atomic deployments. Your Git history is your deployment history.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="product-showcase" id="showcase">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">Live Dashboard</span>
+      <h2>Observability that doesn't slow you down</h2>
+      <p>See exactly what's happening across every service, every region, every request. Without the 47-click deep dive.</p>
+    </div>
+    <div class="product-grid">
+      <div class="showcase-left reveal">
+        <div class="showcase-tabs">
+          <button class="tab-btn active" data-tab="perf">Performance</button>
+          <button class="tab-btn" data-tab="infra">Infrastructure</button>
+          <button class="tab-btn" data-tab="traffic">Traffic</button>
+        </div>
+        <div class="showcase-panel">
+          <div class="tab-content active" id="tab-perf">
+            <div class="panel-body">
+              <div class="metric-row"><span class="metric-label">p50 Latency</span><div class="metric-bar"><div class="metric-bar-inner" style="width:18%;background:var(--success)"></div></div><span class="metric-val">24ms</span></div>
+              <div class="metric-row"><span class="metric-label">p95 Latency</span><div class="metric-bar"><div class="metric-bar-inner" style="width:42%;background:var(--accent)"></div></div><span class="metric-val">112ms</span></div>
+              <div class="metric-row"><span class="metric-label">p99 Latency</span><div class="metric-bar"><div class="metric-bar-inner" style="width:65%;background:var(--purple)"></div></div><span class="metric-val">340ms</span></div>
+              <div class="metric-row"><span class="metric-label">Error Rate</span><div class="metric-bar"><div class="metric-bar-inner" style="width:3%;background:var(--success)"></div></div><span class="metric-val">0.02%</span></div>
+              <div class="metric-row"><span class="metric-label">Throughput</span><div class="metric-bar"><div class="metric-bar-inner" style="width:78%;background:var(--warning)"></div></div><span class="metric-val">12.4K</span></div>
+              <div class="metric-row"><span class="metric-label">Build Time</span><div class="metric-bar"><div class="metric-bar-inner" style="width:28%;background:var(--success)"></div></div><span class="metric-val">2.4s</span></div>
+            </div>
+          </div>
+          <div class="tab-content" id="tab-infra">
+            <div class="panel-body">
+              <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px">
+                <div style="flex:1;min-width:120px;padding:16px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-subtle)">
+                  <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:4px">CPU Usage</div>
+                  <div style="font-size:1.3rem;font-weight:800;color:var(--accent)">34%</div>
+                </div>
+                <div style="flex:1;min-width:120px;padding:16px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-subtle)">
+                  <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:4px">Memory</div>
+                  <div style="font-size:1.3rem;font-weight:800;color:var(--purple)">2.1 GB</div>
+                </div>
+                <div style="flex:1;min-width:120px;padding:16px;background:var(--bg-card);border-radius:var(--radius-sm);border:1px solid var(--border-subtle)">
+                  <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:4px">Nodes</div>
+                  <div style="font-size:1.3rem;font-weight:800;color:var(--success)">38/38</div>
+                </div>
+              </div>
+              <div style="font-size:.78rem;color:var(--text-muted);line-height:1.8">
+                US-East-1 <span style="color:var(--success)">&#11044; Healthy</span><br>
+                US-West-2 <span style="color:var(--success)">&#11044; Healthy</span><br>
+                EU-West-1 <span style="color:var(--success)">&#11044; Healthy</span><br>
+                AP-South-1 <span style="color:var(--success)">&#11044; Healthy</span><br>
+                SA-East-1 <span style="color:var(--success)">&#11044; Healthy</span>
+              </div>
+            </div>
+          </div>
+          <div class="tab-content" id="tab-traffic">
+            <div class="panel-body">
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;height:120px;gap:6px;margin-bottom:16px">
+                <div style="flex:1;background:linear-gradient(to top,var(--accent-dim),var(--accent));border-radius:3px 3px 0 0;opacity:.6;height:45%"></div>
+                <div style="flex:1;background:linear-gradient(to top,var(--accent-dim),var(--accent));border-radius:3px 3px 0 0;opacity:.8;height:62%"></div>
+                <div style="flex:1;background:linear-gradient(to top,var(--accent-dim),var(--accent));border-radius:3px 3px 0 0;opacity:.5;height:38%"></div>
+                <div style="flex:1;background:linear-gradient(to top,var(--accent-dim),var(--accent));border-radius:3px 3px 0 0;opacity:.9;height:78%"></div>
+                <div style="flex:1;background:linear-gradient(to top,var(--accent-dim),var(--accent));border-radius:3px 3px 0 0;opacity:.7;height:55%"></div>
+                <div style="flex:1;background:linear-gradient(to top,var(--accent-dim),var(--accent));border-radius:3px 3px 0 0;opacity:.85;height:68%"></div>
+                <div style="flex:1;background:linear-gradient(to top,var(--accent-dim),var(--accent));border-radius:3px 3px 0 0;opacity:.95;height:88%"></div>
+                <div style="flex:1;background:linear-gradient(to top,var(--accent-dim),var(--accent));border-radius:3px 3px 0 0;opacity:.75;height:72%"></div>
+                <div style="flex:1;background:linear-gradient(to top,var(--success-dim),var(--success));border-radius:3px 3px 0 0;opacity:1;height:100%"></div>
+                <div style="flex:1;background:linear-gradient(to top,var(--accent-dim),var(--accent));border-radius:3px 3px 0 0;opacity:.65;height:58%"></div>
+                <div style="flex:1;background:linear-gradient(to top,var(--accent-dim),var(--accent));border-radius:3px 3px 0 0;opacity:.8;height:70%"></div>
+                <div style="flex:1;background:linear-gradient(to top,var(--accent-dim),var(--accent));border-radius:3px 3px 0 0;opacity:.55;height:48%"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--text-muted)">
+                <span>00:00</span><span>02:00</span><span>04:00</span><span>06:00</span><span>08:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>18:00</span><span>20:00</span><span>22:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="product-text reveal">
+        <h3>Metrics that tell you what to fix</h3>
+        <p>Most dashboards drown you in charts. DevForge surfaces the three things you actually care about: speed, errors, and cost. Drill down from a 99th-percentile spike to the exact line of code responsible.</p>
+        <ul class="product-list">
+          <li><span class="bullet">&#10003;</span> Distributed tracing out of the box</li>
+          <li><span class="bullet">&#10003;</span> Automatic anomaly detection & alerts</li>
+          <li><span class="bullet">&#10003;</span> Cost attribution per service, per team</li>
+          <li><span class="bullet">&#10003;</span> Custom dashboards in seconds, not sprints</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">Pricing</span>
+      <h2>Pay for what you use. Not what you provision.</h2>
+      <p>No surprise bills. No idle server costs. Start free, scale as you grow. Switch plans or cancel anytime.</p>
+    </div>
+    <div class="pricing-toggle reveal">
+      <span class="toggle-label active" id="label-monthly">Monthly</span>
+      <button class="toggle-switch" id="billing-toggle" aria-label="Toggle billing"></button>
+      <span class="toggle-label" id="label-yearly">Yearly <span class="save-badge">Save 20%</span></span>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card reveal">
+        <h3>Hobby</h3>
+        <p class="desc">For side projects and experiments</p>
+        <div class="price"><span class="amount price-value" data-monthly="0" data-yearly="0">$0</span><span class="period price-period">/month</span></div>
+        <ul class="pricing-features">
+          <li><span class="check">&#10003;</span> Unlimited personal projects</li>
+          <li><span class="check">&#10003;</span> 100 GB bandwidth</li>
+          <li><span class="check">&#10003;</span> Community support</li>
+          <li><span class="check">&#10003;</span> Shared build pool</li>
+          <li><span class="check">&#10003;</span> SSL + custom domain</li>
+        </ul>
+        <a href="#" class="btn btn-ghost" style="width:100%">Get Started</a>
+      </div>
+      <div class="pricing-card popular reveal">
+        <div class="popular-badge">Most Popular</div>
+        <h3>Pro</h3>
+        <p class="desc">For production apps and small teams</p>
+        <div class="price"><span class="amount price-value" data-monthly="29" data-yearly="23">$29</span><span class="period price-period">/month</span></div>
+        <ul class="pricing-features">
+          <li><span class="check">&#10003;</span> Everything in Hobby</li>
+          <li><span class="check">&#10003;</span> 10 team members</li>
+          <li><span class="check">&#10003;</span> 2 TB bandwidth</li>
+          <li><span class="check">&#10003;</span> Priority builds</li>
+          <li><span class="check">&#10003;</span> Password-protected previews</li>
+          <li><span class="check">&#10003;</span> Slack & Discord alerts</li>
+        </ul>
+        <a href="#" class="btn btn-primary" style="width:100%">Start 14-Day Trial</a>
+      </div>
+      <div class="pricing-card reveal">
+        <h3>Enterprise</h3>
+        <p class="desc">For orgs with compliance needs</p>
+        <div class="price"><span class="amount">Custom</span><span class="period">pricing</span></div>
+        <ul class="pricing-features">
+          <li><span class="check">&#10003;</span> Dedicated infrastructure</li>
+          <li><span class="check">&#10003;</span> SSO / SAML / SCIM</li>
+          <li><span class="check">&#10003;</span> 99.99% uptime SLA</li>
+          <li><span class="check">&#10003;</span> Custom contracts</li>
+          <li><span class="check">&#10003;</span> Dedicated support channel</li>
+          <li><span class="check">&#10003;</span> Audit logs & compliance</li>
+        </ul>
+        <a href="#" class="btn btn-ghost" style="width:100%">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="testimonials" id="testimonials">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">Testimonials</span>
+      <h2>Loved by developers who've used everything else</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p class="testi-text">"We migrated from AWS to DevForge and cut our infra bills by 62%. The preview URLs alone saved our product team 4 hours a week. It's like Vercel and Fly.io had a baby, and that baby actually documented its API."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">MK</div>
+          <div><div class="testi-name">Marcus Kim</div><div class="testi-role">CTO, PathwayAI</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p class="testi-text">"I set up a full-stack Next.js app with Postgres and Redis in under 4 minutes. The CLI is so intuitive I didn't open the docs once. That's either great UX or I'm a genius. Probably the UX."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,var(--pink),var(--purple))">SL</div>
+          <div><div class="testi-name">Sarah Liu</div><div class="testi-role">Founding Engineer, Slate</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p class="testi-text">"The edge function performance is absurd. We went from 180ms response times on Vercel to 24ms on DevForge for the exact same workload. No config changes. Just faster. How is that even possible?"</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,var(--success),var(--accent))">DR</div>
+          <div><div class="testi-name">Dmitri Rostov</div><div class="testi-role">Tech Lead, DataHash</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="section-label">FAQ</span>
+      <h2>The questions we get asked most</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <button class="faq-question">How does DevForge differ from Vercel or Netlify? <span class="faq-icon"></span></button>
+        <div class="faq-answer"><div class="faq-answer-inner">DevForge is built for full-stack applications, not just frontends. We include managed databases, Redis, edge functions, and background jobs in one unified platform. No need to stitch together 6 different services. Plus, our cold starts are genuinely sub-25ms because we keep your runtime warm across all edge nodes.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-question">Can I bring my own database? <span class="faq-icon"></span></button>
+        <div class="faq-answer"><div class="faq-answer-inner">Absolutely. Connect any Postgres, MySQL, or MongoDB instance via private networking. Or use DevForge Managed Postgres for zero-config provisioning, automatic backups, and point-in-time recovery. Your choice.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-question">What happens if I exceed my bandwidth? <span class="faq-icon"></span></button>
+        <div class="faq-answer"><div class="faq-answer-inner">We don't throttle or shut you down. Extra bandwidth is billed at $0.10 per GB on Pro and $0.05 on Enterprise. You'll get a heads-up at 80% usage. Most teams never hit their limit.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-question">Is there a self-hosted option? <span class="faq-icon"></span></button>
+        <div class="faq-answer"><div class="faq-answer-inner">Enterprise plans include the ability to run DevForge on your own infrastructure (BYOC) while still using our control plane for deployments and observability. Contact sales for VPC and air-gapped options.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-question">How do I migrate an existing app? <span class="faq-icon"></span></button>
+        <div class="faq-answer"><div class="faq-answer-inner">Run <code style="background:var(--bg-code);padding:2px 6px;border-radius:4px;font-family:var(--font-mono);font-size:.8rem;color:var(--accent)">devforge import</code> and point it at your repo or container registry. We scan your stack, suggest a configuration, and deploy to a preview URL. Verify everything works, then swap your DNS. Zero downtime.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-inner reveal">
+      <h2>Stop wrestling with infrastructure.</h2>
+      <p>Join 14,000+ developers who ship faster, sleep better, and never think about YAML again.</p>
+      <div class="cta-buttons">
+        <a href="#" class="btn btn-primary btn-large">Start Deploying Free</a>
+        <a href="#" class="btn btn-secondary btn-large">Talk to Sales</a>
+      </div>
+      <p class="cta-note">No credit card required. Free tier never expires.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="logo">
+          <div class="logo-mark">&#187;</div>
+          DevForge
+        </a>
+        <p>The deployment platform that reads your repo and ships to the edge before you finish your coffee.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#">Edge Functions</a></li>
+          <li><a href="#">Managed Postgres</a></li>
+          <li><a href="#">Preview URLs</a></li>
+          <li><a href="#">Observability</a></li>
+          <li><a href="#">Changelog</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">CLI Guide</a></li>
+          <li><a href="#">Status Page</a></li>
+          <li><a href="#">Community</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Security</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 DevForge Inc. All rights reserved.</span>
+      <span>Privacy &middot; Terms &middot; Cookies</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if(entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => revealObserver.observe(el));
+
+  // Counter animation
+  const counters = document.querySelectorAll('.counter');
+  const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.dataset.target);
+        const duration = 1500;
+        const start = performance.now();
+        function tick(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = Math.floor(eased * target);
+          if(progress < 1) requestAnimationFrame(tick);
+          else el.textContent = target;
+        }
+        requestAnimationFrame(tick);
+        countObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => countObserver.observe(c));
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Pricing toggle
+  const billingToggle = document.getElementById('billing-toggle');
+  const labelMonthly = document.getElementById('label-monthly');
+  const labelYearly = document.getElementById('label-yearly');
+  let isYearly = false;
+  billingToggle.addEventListener('click', () => {
+    isYearly = !isYearly;
+    billingToggle.classList.toggle('on', isYearly);
+    labelMonthly.classList.toggle('active', !isYearly);
+    labelYearly.classList.toggle('active', isYearly);
+    document.querySelectorAll('.price-value').forEach(el => {
+      const val = isYearly ? el.dataset.yearly : el.dataset.monthly;
+      el.textContent = val === '0' ? '$0' : '$' + val;
+    });
+    document.querySelectorAll('.price-period').forEach(el => {
+      el.textContent = isYearly ? '/month, billed yearly' : '/month';
+    });
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-question').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if(!wasOpen) item.classList.add('open');
+    });
+  });
+})();
+</script>
+</body>
+</html>
